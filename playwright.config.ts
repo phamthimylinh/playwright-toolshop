@@ -40,7 +40,7 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     // 1. Authentication setup step
-    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    { name: 'setup', testMatch: /.*\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
