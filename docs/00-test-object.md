@@ -1,138 +1,138 @@
 # Test object: Toolshop
-## 1. Mục đích
+## 1. Purpose
 
-Tài liệu này tóm tắt những gì cần biết về ứng dụng được kiểm thử (test object) trước khi viết test plan, test case và script.
+This document is a short summary of what you need to know about the application under test (the test object) before you write the test plan, test cases and scripts.
 
-- **Người đọc:** thành viên dự án viết hoặc review test.
-- **Các tài liệu sau đều dựa trên tài liệu này:** test plan, phân tích, thiết kế, triển khai (xem mục 9).
-- Thông tin **chưa xác nhận** được ghi rõ là "chưa xác nhận".
-
----
-
-## 2. Toolshop là gì
-
-- **Practice Software Testing**, thường gọi là **Toolshop**, do Testsmith làm ra. Đây là một cửa hàng bán dụng cụ giả lập, dựng ra để luyện kiểm thử.
-- **Công nghệ:** frontend Angular, backend REST API viết bằng Laravel, có tài liệu Swagger. [README]
-- Có thêm app mobile chạy với phiên bản Sprint 4. Phạm vi kiểm thử của dự án ghi trong test plan.
+- **Readers:** project members who write or review tests.
+- **These documents are based on this one:** test plan, analysis, design, implementation (see section 9).
+- Information that is **not confirmed** is marked as "not confirmed".
 
 ---
 
-## 3. Môi trường
+## 2. What is Toolshop
 
-Repo chọn môi trường bằng biến `TOOLSHOP_ENV` (xem `playwright.config.ts`).
+- **Practice Software Testing**, usually called **Toolshop**, is made by Testsmith. It is a fake tool shop, built for people to practice testing.
+- **Technology:** Angular frontend, REST API backend written in Laravel, with Swagger documentation.
+- There is also a mobile app that works with the Sprint 4 version. The test scope of this project is in the test plan.
 
-| `TOOLSHOP_ENV` | Phiên bản Toolshop | Giao diện | API |
+---
+
+## 3. Environments
+
+The repo chooses the environment with the `TOOLSHOP_ENV` variable (see `playwright.config.ts`).
+
+| `TOOLSHOP_ENV` | Toolshop version | UI | API |
 |---|---|---|---|
-| `stage` (mặc định) | Sprint 5 **with bugs** | https://with-bugs.practicesoftwaretesting.com | https://api-with-bugs.practicesoftwaretesting.com |
+| `stage` (default) | Sprint 5 **with bugs** | https://with-bugs.practicesoftwaretesting.com | https://api-with-bugs.practicesoftwaretesting.com |
 | `prod` | Sprint 5 | https://practicesoftwaretesting.com | https://api.practicesoftwaretesting.com |
 
-- Swagger của mỗi môi trường nằm ở `/api/documentation` trên host API.
-- Lệnh chạy: `npm test` chạy trên `stage`, `npm run test:prod` chạy trên `prod`.
-- GitHub Actions (`.github/workflows/playwright.yml`) chạy trên `prod`.
+- Each environment has its Swagger page at `/api/documentation` on the API host.
+- Commands: `npm test` runs on `stage`, `npm run test:prod` runs on `prod`.
+- GitHub Actions (`.github/workflows/playwright.yml`) runs on `prod`.
 
-### Chạy Toolshop trên máy (không bắt buộc)
+### Run Toolshop on your computer (optional)
 
-Toolshop chạy được bằng Docker Compose, chi tiết trong. Sau khi chạy, giao diện ở `http://localhost:4200`, API ở `http://localhost:8091`. Lệnh `php artisan migrate:fresh --seed` xóa và tạo lại dữ liệu mẫu. Repo hiện chưa có cấu hình cho môi trường này.
+You can run Toolshop with Docker Compose. Details are in github of project. After it starts, the UI is at `http://localhost:4200` and the API is at `http://localhost:8091`. The command `php artisan migrate:fresh --seed` deletes the data and creates the sample data again. The repo does not have a config for this environment yet.
 
 ---
 
-## 4. Tài khoản và vai trò
+## 4. Accounts and roles
 
-Tài khoản mặc định theo [README]:
+Default accounts that come with the software:
 
-| Vai trò | Email | Ghi chú |
+| Role | Email | Note |
 |---|---|---|
-| admin | `admin@practicesoftwaretesting.com` | Quản trị |
+| admin | `admin@practicesoftwaretesting.com` | Administrator |
 | user | `customer@practicesoftwaretesting.com` | |
 | user | `customer2@practicesoftwaretesting.com` | |
-| user | `customer3@practicesoftwaretesting.com` | Mật khẩu khác ba tài khoản trên |
+| user | `customer3@practicesoftwaretesting.com` | Password is different from the three accounts above |
 
-- Mật khẩu được công khai trong https://github.com/testsmith-io/practice-software-testing. Dù vậy, repo **không ghi mật khẩu** trong code hay tài liệu:
-- Database dùng chung cho mọi người, nên **không nhập thông tin cá nhân thật** khi đăng ký hay thanh toán. [APIC]
+- The passwords are public at https://github.com/testsmith-io/practice-software-testing. But this repo **does not write the passwords** in code or documents:
+- The database is shared by everyone, so **do not enter real personal information** when you sign up or pay. [APIC]
 
 ---
 
-## 5. Tính năng chính
+## 5. Main features
 
-Bảng dưới đây là **danh sách dự kiến**, lập từ các nhóm endpoint API. Cột "Xác nhận" sẽ được điền sau khi dùng thử giao diện.
+The table below is a **planned list**, made from the API endpoint groups. The "Confirmed" column will be filled in after we try the UI.
 
-| Người dùng | Tính năng | API liên quan (dự kiến) | Xác nhận |
+| User type | Feature | Related API (expected) | Confirmed |
 |---|---|---|---|
-| Khách | Danh sách sản phẩm, phân trang | `/products` | Chưa |
-| Khách | Tìm kiếm sản phẩm | `/products` | Chưa |
-| Khách | Lọc theo danh mục, thương hiệu | `/categories`, `/brands` | Chưa |
-| Khách | Sắp xếp theo giá, theo tên | `/products` | Chưa |
-| Khách | Chi tiết sản phẩm | `/products`, `/images` | Chưa |
-| Khách | Giỏ hàng: thêm, đổi số lượng, xóa | `/carts` | Chưa |
-| Khách | Form liên hệ | `/messages` | Chưa |
-| User | Đăng nhập | `/users` | **Có**, xem ghi chú bên dưới |
-| User | Đăng ký, quên mật khẩu, trang tài khoản | `/users` | Chưa |
-| User | Thanh toán: các bước, phương thức thanh toán | `/payment` | Chưa |
-| User | Xem hóa đơn | `/invoices` | Chưa |
-| Admin | Quản lý sản phẩm, danh mục, thương hiệu | `/products`, `/categories`, `/brands` | Chưa |
-| Admin | Báo cáo | `/reports` | Chưa |
+| Guest | Product list, pagination | `/products` | Not yet |
+| Guest | Search products | `/products` | Not yet |
+| Guest | Filter by category, brand | `/categories`, `/brands` | Not yet |
+| Guest | Sort by price, by name | `/products` | Not yet |
+| Guest | Product details | `/products`, `/images` | Not yet |
+| Guest | Cart: add, change quantity, remove | `/carts` | Not yet |
+| Guest | Contact form | `/messages` | Not yet |
+| User | Log in | `/users` | **Yes** |
+| User | Sign up, forgot password, account page | `/users` | Not yet |
+| User | Checkout: steps, payment methods | `/payment` | Not yet |
+| User | View invoices | `/invoices` | Not yet |
+| Admin | Manage products, categories, brands | `/products`, `/categories`, `/brands` | Not yet |
+| Admin | Reports | `/reports` | Not yet |
 
 
 ---
 
 ## 6. API
 
-- **Swagger:** `https://api.practicesoftwaretesting.com/api/documentation` (bản `prod`). [APIC]
-- **Các nhóm endpoint:** `/brands`, `/carts`, `/categories`, `/messages`, `/images`, `/invoices`, `/payment`, `/products`, `/reports`, `/users`. [APIC]
-- **Xác thực:** [APIC]
-  1. Gọi `POST /users/login` với body JSON gồm `email` và `password`.
-  2. Response trả về `access_token`.
-  3. Các request sau gửi kèm header `Authorization: Bearer <access_token>`.
-- **Quyền:** GET, POST, PUT chạy được mà không cần đăng nhập. DELETE có vẻ cần token admin. [APIC] Đây là quan sát của [APIC], dự án chưa tự kiểm tra.
+- **Swagger:** `https://api.practicesoftwaretesting.com/api/documentation` (`prod` version). [APIC]
+- **Endpoint groups:** `/brands`, `/carts`, `/categories`, `/messages`, `/images`, `/invoices`, `/payment`, `/products`, `/reports`, `/users`. [APIC]
+- **Authentication:** [APIC]
+  1. Call `POST /users/login` with a JSON body that has `email` and `password`.
+  2. The response returns an `access_token`.
+  3. Later requests send the header `Authorization: Bearer <access_token>`.
+- **Permissions:** GET, POST and PUT work without logging in. DELETE seems to need an admin token. [APIC] This is what [APIC] saw. The project has not checked it yet.
 
 ---
 
-## 7. Lưu ý khi viết test
+## 7. Notes for writing tests
 
-### 7.1. Dữ liệu test
+### 7.1. Test data
 
-- Database **dùng chung** cho mọi người, ai cũng sửa được dữ liệu qua API. [APIC]
-- Không nguồn nào ghi lịch xóa và tạo lại dữ liệu.
-- Vì vậy khuyến khích:
-  - Test **không dựa vào dữ liệu có sẵn**. Mỗi test tự tạo dữ liệu riêng, tên kèm giá trị duy nhất như timestamp hoặc uuid.
-  - **Không assert theo số lượng cố định**, ví dụ "có đúng 9 sản phẩm", vì người khác có thể thêm hoặc xóa dữ liệu.
-  - **Dọn dữ liệu** sau khi test xong. Lệnh DELETE cần token admin.
+- The database is **shared** by everyone. Anyone can change the data through the API. [APIC]
+- No source says when the data is deleted and created again.
+- So we recommend:
+  - Tests **should not depend on existing data**. Each test creates its own data, with a unique value in the name, such as a timestamp or a uuid.
+  - **Do not assert a fixed number**, for example "there are exactly 9 products", because other people can add or delete data.
+  - **Clean up the data** after the test finishes. DELETE needs an admin token.
 
-### 7.2. Locator
+### 7.2. Locators
 
-- Toolshop gắn thuộc tính `data-test` lên các phần tử, ví dụ `email`, `password`, `login-submit`.
-- `playwright.config.ts` đặt `testIdAttribute: 'data-test'`, nên `page.getByTestId('email')` tìm phần tử có `data-test="email"`.
-
----
-
-## 8. Giới hạn sử dụng
-
-Theo mục License của [README]:
-
-- Toolshop được công khai **"for reference purposes only"**, tức chỉ để tham khảo.
-- Không dùng cho mục đích thương mại, không host công khai, không phân phối lại và không dùng cho dịch vụ bên thứ ba khi chưa có văn bản cho phép.
-
-Áp dụng cho dự án:
-
-- Repo **chỉ chứa code test**, không copy source code Toolshop.
-- Không dựng một bản Toolshop public cho người khác truy cập.
-- Chạy test trên các bản hosted ở mục 3 là đúng mục đích của trang.
+- Toolshop adds the `data-test` attribute to elements, for example `email`, `password`, `login-submit`.
+- `playwright.config.ts` sets `testIdAttribute: 'data-test'`, so `page.getByTestId('email')` finds the element with `data-test="email"`.
 
 ---
 
-## 9. Tài liệu liên quan
+## 8. Usage limits
 
-| File | Nội dung | Trạng thái |
+From the License section of the application:
+
+- Toolshop is public **"for reference purposes only"**. This means you can only use it as a reference.
+- Do not use it to make money (commercial use), do not host it publicly, do not share it again (redistribute), and do not use it for third-party services without written permission.
+
+What this means for the project:
+
+- The repo **only has test code**. It does not copy Toolshop source code.
+- Do not set up a public copy of Toolshop for other people to use.
+- Running tests on the hosted versions in section 3 is what the site is made for.
+
+---
+
+## 9. Related documents
+
+| File | Content | Status |
 |---|---|---|
-| `00-test-object.md` | Tài liệu này | Done |
-| `01-test-plan.md` | Lập kế hoạch: mục tiêu, phạm vi, cách tiếp cận, tiêu chí chọn case tự động hóa | Bản nháp |
-| `02-test-analysis.md` | Phân tích: tính năng → điều kiện kiểm thử (test condition) | Chưa có |
-| `03-test-design.md` | Thiết kế: test case, đánh dấu case sẽ tự động hóa | Chưa có |
-| `04-test-implementation.md` | Triển khai: test case nằm ở file spec nào, dữ liệu test, cách chạy | Chưa có |
+| `00-test-object.md` | This document | Done |
+| `01-test-plan.md` | Planning: goals, scope, approach, rules for choosing which cases to automate | Draft |
+| `02-test-analysis.md` | Analysis: features → test conditions | Not created yet |
+| `03-test-design.md` | Design: test cases, mark the cases that will be automated | Not created yet |
+| `04-test-implementation.md` | Implementation: which spec file has each test case, test data, how to run | Not created yet |
 
 ---
 
-## Nguồn
+## Sources
 
 - **[README]** [testsmith-io/practice-software-testing](https://github.com/testsmith-io/practice-software-testing).
-- **[APIC]** [Toolshop trên API Challenges](https://apichallenges.com/practice-sites/apps/toolshop).
+- **[APIC]** [Toolshop on API Challenges](https://apichallenges.com/practice-sites/apps/toolshop).

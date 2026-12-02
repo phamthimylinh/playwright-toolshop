@@ -1,198 +1,195 @@
 # Test plan: Toolshop
 
-*Cập nhật ngày 01/12/2026. Bản nháp.*
+## 1. Purpose
 
-## 1. Mục đích
+This document describes the test plan for Toolshop: what we test, how we test it, and when testing is finished.
 
-Tài liệu này mô tả kế hoạch kiểm thử Toolshop: kiểm thử những gì, bằng cách nào, và khi nào thì xong.
-
-Thông tin về ứng dụng (môi trường, tài khoản, API, lưu ý về dữ liệu) xem ở [00-test-object.md](00-test-object.md).
+For information about the application (environments, accounts, API, notes about data), see [00-test-object.md](00-test-object.md).
 
 ---
 
-## 2. Bối cảnh
+## 2. Context
 
-- **Test object:** Toolshop Sprint 5, gồm bản web và REST API.
-- **Test basis:** Toolshop không có tài liệu yêu cầu. Dự án dựa vào:
-  - giao diện thật của ứng dụng, tìm hiểu bằng kiểm thử khám phá (exploratory testing)
-  - Swagger của API
-  - README của Toolshop
-- **Kết quả mong đợi (expected result):** vì không có tài liệu yêu cầu, kết quả mong đợi dựa trên hành vi của bản `prod` (không có bug cài sẵn) và cách một trang thương mại điện tử thường hoạt động. Chỗ nào không chắc thì ghi thành giả định trong `02-test-analysis.md`.
-
----
-
-## 3. Mục tiêu kiểm thử
-
-1. Xác nhận các luồng chính của người mua và admin hoạt động đúng.
-2. Xây bộ kiểm thử hồi quy (regression) tự động bằng Playwright + TypeScript, cho cả giao diện và API. Bộ test chạy lại được bất cứ lúc nào trên máy và trên CI.
-3. Tìm bug trên bản with-bugs và viết bug report.
+- **Test object:** Toolshop Sprint 5, both the web version and the REST API.
+- **Test basis:** Toolshop has no requirements document. The project uses:
+  - the real UI of the application, learned through exploratory testing
+  - the API Swagger
+  - the Toolshop README
+- **Expected result:** because there is no requirements document, the expected results come from how the `prod` version works (it has no planted bugs) and how an online shop usually works. When something is not clear, we write it down as an assumption in `02-test-analysis.md`.
 
 ---
 
-## 4. Phạm vi
+## 3. Test objectives
 
-### 4.1. Trong phạm vi
+1. Confirm that the main flows for buyers and admins work correctly.
+2. Build an automated regression test suite with Playwright + TypeScript, for both the UI and the API. The suite can run again at any time, on a local machine and on CI.
+3. Finally, find bugs on the with-bugs version and write bug reports.
 
-- Giao diện web, chạy trên Chromium desktop.
-- REST API Sprint 5.
-- Các tính năng ở mục 5 của `00-test-object.md`, theo 3 nhóm người dùng: khách, user, admin. Danh sách sẽ chốt sau bước phân tích.
+---
 
-### 4.2. Ngoài phạm vi
+## 4. Scope
 
-| Hạng mục | Lý do |
+### 4.1. In scope
+
+- Web UI, running on desktop Chromium.
+- Sprint 5 REST API.
+- The features in section 5 of `00-test-object.md`, for 3 user groups: guest, user, admin. The list will be final after the analysis step.
+
+### 4.2. Out of scope
+
+| Item | Reason |
 |---|---|
-| App mobile | Chạy với Sprint 4 và cần thiết bị hoặc giả lập riêng |
-| Sprint 1–4 | Bản cũ, ít tính năng hơn |
-| Firefox, WebKit, giao diện mobile | Chưa cần ở giai đoạn đầu. `playwright.config.ts` đã có sẵn cấu hình dạng comment, bật khi cần |
-| Hiệu năng, chịu tải | Server dùng chung cho mọi người, chạy tải sẽ ảnh hưởng người khác |
-| Bảo mật | Ngoài mục tiêu của dự án |
-| Luồng có gửi email (quên mật khẩu) | Bản hosted không cho xem hộp thư. Chỉ kiểm tra được khi chạy Toolshop trên máy với MailCatcher |
-| Kiểm tra giao diện bằng mắt (visual) | Không tự động hóa |
+| Mobile app | It runs with Sprint 4 and needs its own device or emulator |
+| Sprint 1–4 | Old versions with fewer features |
+| Firefox, WebKit, mobile UI | Not needed in the first stage. `playwright.config.ts` already has the config as comments, so we can turn it on when needed |
+| Performance, load | The server is shared by everyone, so load tests would affect other people. A performance demo will come later |
+| Security | Not a goal of this project. It will be done in later phases |
+| Flows that send email (forgot password) | The hosted version does not let us see the mailbox. We can only check this when we run Toolshop on our own machine with MailCatcher |
+| Visual checks (checking the UI by eye) | Not automated |
 
 ---
 
-## 5. Cách tiếp cận (test approach)
+## 5. Test approach
 
-### 5.1. Mức và loại kiểm thử
+### 5.1. Test levels and test types
 
-- **Mức kiểm thử:** kiểm thử hệ thống (system testing). Kiểm thử toàn bộ ứng dụng qua giao diện và qua API, không xem code bên trong (black-box).
-- **Loại kiểm thử:** kiểm thử chức năng (functional testing) và kiểm thử hồi quy (regression testing) bằng bộ test tự động.
-- Kiểm thử phi chức năng nằm ngoài phạm vi (mục 4.2).
+- **Test level:** system testing. We test the whole application through the UI and the API, without looking at the code inside (black-box).
+- **Test types:** functional testing and regression testing with an automated test suite.
+- Non-functional testing is out of scope and will be done in later phases (section 4.2).
 
-### 5.2. Kỹ thuật thiết kế test (dự kiến)
+### 5.2. Test design techniques (planned)
 
-| Kỹ thuật | Dự kiến dùng cho |
+| Technique | Planned use |
 |---|---|
-| Phân vùng tương đương | Form đăng nhập, đăng ký, liên hệ. Tìm kiếm có và không có kết quả |
-| Phân tích giá trị biên | Số lượng sản phẩm trong giỏ, độ dài các trường nhập |
-| Bảng quyết định | Thanh toán: mỗi phương thức thanh toán cần những trường nào |
-| Chuyển trạng thái | Giỏ hàng → các bước thanh toán → hóa đơn |
-| Kiểm thử khám phá | Bước phân tích, tìm bug trên bản with-bugs |
-| Đoán lỗi | Để trống, ký tự đặc biệt, số âm, chuỗi rất dài |
+| Equivalence partitioning | Login, sign-up and contact forms. Search with results and without results |
+| Boundary value analysis | Product quantity in the cart, length of input fields |
+| Decision table | Checkout: which fields each payment method needs |
+| State transition | Cart → checkout steps → invoice |
+| Exploratory testing | Analysis step, finding bugs on the with-bugs version |
+| Error guessing | Empty values, special characters, negative numbers, very long strings |
 
-Kỹ thuật cụ thể cho từng tính năng sẽ chốt trong `03-test-design.md`, sau khi đã xác nhận tính năng.
+The exact technique for each feature will be decided in `03-test-design.md`, after the features are confirmed.
 
-### 5.3. Thủ công và tự động
+### 5.3. Manual and automated
 
-- **Thủ công:** kiểm thử khám phá ở bước phân tích; tìm và tái hiện bug trên bản with-bugs.
-- **Tự động:** bộ regression viết bằng Playwright + TypeScript.
+- **Manual:** exploratory testing in the analysis step; finding and reproducing bugs on the with-bugs version.
+- **Automated:** a regression suite written with Playwright + TypeScript.
 
-**Tiêu chí chọn case để tự động hóa.** Một case được chọn khi thỏa **cả ba** điều kiện:
+**Rules for choosing cases to automate.** A case is chosen when it meets **all three** conditions:
 
-1. Thuộc luồng chính, cần chạy lại mỗi lần regression.
-2. Kết quả ổn định, không bị ảnh hưởng khi người khác sửa dữ liệu dùng chung.
-3. Tự chuẩn bị và dọn được dữ liệu, tốt nhất là qua API.
+1. It is part of a main flow and must run again in every regression run.
+2. Its result is stable. It does not change when other people edit the shared data.
+3. It can prepare and clean up its own data, best through the API.
 
-**Không tự động hóa:**
+**Do not automate:**
 
-- Case cần kiểm tra bằng mắt.
-- Case cần đọc email.
-- Case chỉ cần chạy một lần.
+- Cases that need checking by eye.
+- Cases that need reading email.
+- Cases that only need to run once.
 
-Trong `03-test-design.md`, mỗi test case ghi rõ có tự động hóa hay không, kèm lý do.
+In `03-test-design.md`, each test case says clearly if it will be automated or not, and why.
 
-### 5.4. Kiểm tra qua giao diện hay qua API
+### 5.4. Check through the UI or through the API
 
-| Kiểm tra qua | Dùng cho | Lý do |
+| Check through | Used for | Reason |
 |---|---|---|
-| API | Logic dữ liệu, validation với nhiều tổ hợp dữ liệu | Chạy nhanh, ít phụ thuộc giao diện |
-| Giao diện | Luồng chính của người dùng, kết quả hiển thị trên trang | Kiểm tra đúng cái người dùng thấy |
+| API | Data logic, validation with many data combinations | Runs fast, depends less on the UI |
+| UI | Main user flows, results shown on the page | Checks exactly what the user sees |
 
-- Dữ liệu cho test giao diện được chuẩn bị qua API khi làm được.
-- Đăng nhập một lần trong `tests/auth.setup.ts`. Các test khác dùng lại phiên đăng nhập qua `storageState` (dự kiến, chưa cấu hình).
+- Data for UI tests is prepared through the API when possible.
+- Log in once in `tests/auth.setup.ts`. Other tests reuse the login session through `storageState`.
 
-### 5.5. Ưu tiên theo rủi ro
+### 5.5. Priority based on risk
 
-Đây là đánh giá ban đầu, dựa trên mức ảnh hưởng nếu tính năng bị lỗi. Sẽ cập nhật sau bước phân tích.
+This is a first assessment, based on the impact if a feature breaks. It will be updated after the analysis step.
 
-| Ưu tiên | Khu vực | Ảnh hưởng nếu lỗi |
+| Priority | Area | Impact if it breaks |
 |---|---|---|
-| P1 | Đăng nhập, đăng ký | Người dùng không vào được tài khoản để mua hàng |
-| P1 | Giỏ hàng, thanh toán | Không mua được hàng, hoặc sai số lượng, sai tổng tiền |
-| P2 | Tìm kiếm, lọc, sắp xếp, chi tiết sản phẩm | Người dùng khó tìm được sản phẩm |
-| P2 | Trang tài khoản, hóa đơn | Người dùng không xem lại được đơn đã mua |
-| P3 | Admin: quản lý sản phẩm, danh mục, thương hiệu, báo cáo | Ảnh hưởng người quản trị, không ảnh hưởng trực tiếp người mua |
-| P3 | Form liên hệ | Có cách liên hệ khác thay thế |
+| P1 | Login, sign-up | Users cannot get into their account to buy things |
+| P1 | Cart, checkout | Users cannot buy things, or the quantity or total price is wrong |
+| P2 | Search, filter, sort, product details | Users find it hard to find products |
+| P2 | Account page, invoices | Users cannot see their past orders |
+| P3 | Admin: manage products, categories, brands, reports | Affects the admin, not the buyer directly |
+| P3 | Contact form | There are other ways to contact |
 
-Case P1 được tự động hóa trước.
-
----
-
-## 6. Môi trường và dữ liệu
-
-- **Môi trường:** xem mục 3 của `00-test-object.md`.
-  - Bộ regression chạy trên cả `stage` (with-bugs) và `prod`.
-  - Tiêu chí pass (mục 7) tính trên `prod`. Test fail trên `stage` được phân tích để viết bug report.
-- **Trình duyệt:** Chromium desktop.
-- **CI (dự kiến):** GitHub Actions chạy bộ test khi push và khi tạo PR vào `main`. Workflow chưa có trên `main`.
-- **Tài khoản:** đọc từ `.env` khi chạy trên máy và từ GitHub Secrets khi chạy trên CI.
-- **Dữ liệu test:** xem mục 7.1 của `00-test-object.md`. Mỗi test tự tạo dữ liệu với tên duy nhất và dọn dữ liệu sau khi chạy.
+P1 cases are automated first.
 
 ---
 
-## 7. Tiêu chí bắt đầu và kết thúc
+## 6. Environment and data
 
-**Bắt đầu viết script cho một tính năng khi:**
-
-- Tính năng đã được xác nhận trên giao diện (mục 5 của `00-test-object.md`).
-- Test case đã có trong `03-test-design.md` và đã được review.
-- Môi trường truy cập được, `tests/auth.setup.ts` pass.
-
-**Một vòng kiểm thử kết thúc khi:**
-
-- Mọi test case P1 đã được tự động hóa và pass trên `prod`.
-- Mọi test fail trên `stage` đã có kết luận: viết bug report, hoặc sửa script nếu lỗi do script.
-- Không còn test flaky: chạy lặp nhiều lần bằng `--repeat-each` không có lần nào fail.
-- `npm run lint` pass.
-- CI pass (sau khi đã có CI).
+- **Environment:** see section 3 of `00-test-object.md`.
+  - The regression suite must run well on `prod` first, then we run it on `stage` (with-bugs).
+  - The pass criteria (section 7) are measured on `prod`. Tests that fail on `stage` are analyzed to write bug reports.
+- **Browser:** desktop Chromium.
+- **CI:** GitHub Actions runs the test suite on push and when a PR to `main` is created. The workflow is already on `main`.
+- **Accounts:** read from `.env` when running locally, and from GitHub variables when running on CI.
+- **Test data:** see section 7.1 of `00-test-object.md`. Each test creates its own data with a unique name and cleans up the data after it runs.
 
 ---
 
-## 8. Sản phẩm bàn giao
+## 7. Entry and exit criteria
 
-| Sản phẩm | Nơi lưu |
+**Start writing scripts for a feature when:**
+
+- The feature is confirmed on the UI (section 5 of `00-test-object.md`).
+- The test cases are in `03-test-design.md` and have been reviewed.
+- The environment can be reached, and `tests/auth.setup.ts` passes.
+
+**A test round is finished when:**
+
+- All P1 test cases are automated and pass on `prod`.
+- Every test that fails on `stage` has a conclusion: write a bug report, or fix the script if the script is the problem.
+- There are no flaky tests: running many times with `--repeat-each` gives no failures.
+- `npm run lint` passes.
+- CI passes (once CI is set up).
+
+---
+
+## 8. Deliverables
+
+| Deliverable | Location |
 |---|---|
-| Tài liệu test object, test plan, phân tích, thiết kế | `docs/` |
-| Script, page object, fixture, cấu hình | `tests/`, `playwright.config.ts` |
-| Báo cáo kết quả chạy | HTML report (`npm run report`), artifact trên CI |
-| Bug report | GitHub Issues của repo, gắn nhãn `bug` (đề xuất) |
+| Test object, test plan, analysis, design documents | `docs/` |
+| Scripts, page objects, fixtures, config | `tests/`, `playwright.config.ts` |
+| Test run reports | HTML report (`npm run report`), artifacts on CI |
+| Bug reports | GitHub Issues of the repo, with the `bug` label (suggested) |
 
 ---
 
-## 9. Chỉ số theo dõi
+## 9. Metrics
 
-- Số test case theo trạng thái: chưa làm, đã tự động hóa, pass, fail.
-- Số test flaky. Playwright report đánh dấu flaky khi test fail rồi pass ở lần chạy lại (retry).
-- Thời gian chạy cả bộ test.
-- Số bug tìm được trên bản with-bugs, chia theo mức độ nghiêm trọng (severity).
+- Number of test cases by status: not started, automated, pass, fail.
+- Number of flaky tests. The Playwright report marks a test as flaky when it fails and then passes on a retry.
+- Time to run the whole test suite.
+- Number of bugs found on the with-bugs version, grouped by severity.
 
 ---
 
-## 10. Rủi ro của dự án
+## 10. Project risks
 
-| Rủi ro | Cách giảm |
+| Risk | How to reduce it |
 |---|---|
-| Người khác sửa hoặc xóa dữ liệu dùng chung, làm test fail ngẫu nhiên | Tự tạo dữ liệu với tên duy nhất, không assert số lượng cố định |
-| Bug cài sẵn trên `stage` làm test fail, khó phân biệt với lỗi script | Chạy lại test trên `prod` để so sánh |
-| Không có tài liệu yêu cầu, dễ hiểu sai kết quả mong đợi | Đối chiếu với bản `prod`, ghi giả định vào `02-test-analysis.md` |
-| Trang hosted chậm hoặc ngừng hoạt động | Ghi nhận lại. Phương án dự phòng: chạy Toolshop bằng Docker trên máy |
-| Giao diện Toolshop thay đổi, locator bị vỡ | Dùng thuộc tính `data-test`, gom locator vào page object |
+| Other people edit or delete shared data, so tests fail at random | Create our own data with unique names, do not assert fixed numbers |
+| Planted bugs on `stage` make tests fail, and it is hard to tell them apart from script errors | Run the test again on `prod` to compare |
+| No requirements document, so it is easy to misunderstand the expected result | Compare with the `prod` version, write assumptions in `02-test-analysis.md` |
+| The hosted site is slow or goes down | Write it down. Backup plan: run Toolshop with Docker on our own machine |
+| The Toolshop UI changes and locators break | Use the `data-test` attribute, keep locators in page objects |
 
 ---
 
-## 11. Thứ tự công việc
+## 11. Work order
 
-| Bước | Việc | Kết quả |
+| Step | Work | Output |
 |---|---|---|
-| 1. Phân tích | Dùng thử giao diện, xác nhận tính năng, xác định điều kiện kiểm thử (test condition) | Cập nhật mục 5 của `00-test-object.md`, viết `02-test-analysis.md` |
-| 2. Thiết kế | Viết test case, đánh dấu case tự động hóa | `03-test-design.md` |
-| 3. Triển khai | Viết page object, fixture, script. Dựng CI | `tests/`, workflow GitHub Actions |
-| 4. Thực thi | Chạy trên `stage` và `prod`, viết bug report | HTML report, bug report |
+| 1. Analysis | Try the UI, confirm features, define test conditions | Update section 5 of `00-test-object.md`, write `02-test-analysis.md` |
+| 2. Design | Write test cases, mark the cases to automate | `03-test-design.md` |
+| 3. Implementation | Write page objects, fixtures, scripts. Set up CI | `tests/`, GitHub Actions workflow |
+| 4. Execution | Run on `stage` and `prod`, write bug reports | HTML report, bug reports |
 
 ---
 
-## Tài liệu liên quan
+## Related documents
 
-- [00-test-object.md](00-test-object.md): thông tin về ứng dụng được kiểm thử
-- `02-test-analysis.md`: chưa có
-- `03-test-design.md`: chưa có
+- [00-test-object.md](00-test-object.md): information about the application under test
+
