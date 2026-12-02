@@ -1,7 +1,4 @@
 # Test object: Toolshop
-
-*Cập nhật ngày 01/12/2026.*
-
 ## 1. Mục đích
 
 Tài liệu này tóm tắt những gì cần biết về ứng dụng được kiểm thử (test object) trước khi viết test plan, test case và script.
@@ -14,9 +11,9 @@ Tài liệu này tóm tắt những gì cần biết về ứng dụng được 
 
 ## 2. Toolshop là gì
 
-- **Practice Software Testing**, thường gọi là **Toolshop**, do Testsmith làm ra. Đây là một cửa hàng bán dụng cụ giả lập, dựng ra để luyện kiểm thử. [README]
+- **Practice Software Testing**, thường gọi là **Toolshop**, do Testsmith làm ra. Đây là một cửa hàng bán dụng cụ giả lập, dựng ra để luyện kiểm thử.
 - **Công nghệ:** frontend Angular, backend REST API viết bằng Laravel, có tài liệu Swagger. [README]
-- Có thêm app mobile chạy với phiên bản Sprint 4. [README] Phạm vi kiểm thử của dự án ghi trong test plan.
+- Có thêm app mobile chạy với phiên bản Sprint 4. Phạm vi kiểm thử của dự án ghi trong test plan.
 
 ---
 
@@ -29,17 +26,13 @@ Repo chọn môi trường bằng biến `TOOLSHOP_ENV` (xem `playwright.config.
 | `stage` (mặc định) | Sprint 5 **with bugs** | https://with-bugs.practicesoftwaretesting.com | https://api-with-bugs.practicesoftwaretesting.com |
 | `prod` | Sprint 5 | https://practicesoftwaretesting.com | https://api.practicesoftwaretesting.com |
 
-- Swagger của mỗi môi trường nằm ở `/api/documentation` trên host API. [README]
+- Swagger của mỗi môi trường nằm ở `/api/documentation` trên host API.
 - Lệnh chạy: `npm test` chạy trên `stage`, `npm run test:prod` chạy trên `prod`.
-- GitHub Actions (`.github/workflows/playwright.yml`) chạy trên `stage`.
-- **Lưu ý về `stage`:** bản with-bugs có bug cài sẵn. Khi một test fail trên `stage`, chạy lại test đó trên `prod`:
-  - Pass trên `prod`: nhiều khả năng do bug của ứng dụng. Ghi bug report.
-  - Fail cả hai nơi: nhiều khả năng do script hoặc dữ liệu test.
-- Các phiên bản cũ (Sprint 1–4, host `v1` đến `v4`) không dùng trong dự án này.
+- GitHub Actions (`.github/workflows/playwright.yml`) chạy trên `prod`.
 
 ### Chạy Toolshop trên máy (không bắt buộc)
 
-Toolshop chạy được bằng Docker Compose, chi tiết trong [README]. Sau khi chạy, giao diện ở `http://localhost:4200`, API ở `http://localhost:8091`. Lệnh `php artisan migrate:fresh --seed` xóa và tạo lại dữ liệu mẫu. Repo hiện chưa có cấu hình cho môi trường này.
+Toolshop chạy được bằng Docker Compose, chi tiết trong. Sau khi chạy, giao diện ở `http://localhost:4200`, API ở `http://localhost:8091`. Lệnh `php artisan migrate:fresh --seed` xóa và tạo lại dữ liệu mẫu. Repo hiện chưa có cấu hình cho môi trường này.
 
 ---
 
@@ -54,17 +47,14 @@ Tài khoản mặc định theo [README]:
 | user | `customer2@practicesoftwaretesting.com` | |
 | user | `customer3@practicesoftwaretesting.com` | Mật khẩu khác ba tài khoản trên |
 
-- Mật khẩu được công khai trong [README]. Dù vậy, repo **không ghi mật khẩu** trong code hay tài liệu:
-  - Chạy trên máy: copy `.env.example` thành `.env` rồi điền `USER_EMAIL`, `USER_PASSWORD`. File `.env` không được commit.
-  - Chạy trên CI: lấy từ GitHub Secrets cùng tên.
-- Hiện repo mới có biến cho một tài khoản user. Khi cần tài khoản admin thì thêm biến mới vào `.env.example`.
+- Mật khẩu được công khai trong https://github.com/testsmith-io/practice-software-testing. Dù vậy, repo **không ghi mật khẩu** trong code hay tài liệu:
 - Database dùng chung cho mọi người, nên **không nhập thông tin cá nhân thật** khi đăng ký hay thanh toán. [APIC]
 
 ---
 
 ## 5. Tính năng chính
 
-[README] không liệt kê tính năng. Bảng dưới đây là **danh sách dự kiến**, lập từ các nhóm endpoint API. Cột "Xác nhận" sẽ được điền sau khi dùng thử giao diện.
+Bảng dưới đây là **danh sách dự kiến**, lập từ các nhóm endpoint API. Cột "Xác nhận" sẽ được điền sau khi dùng thử giao diện.
 
 | Người dùng | Tính năng | API liên quan (dự kiến) | Xác nhận |
 |---|---|---|---|
@@ -82,7 +72,6 @@ Tài khoản mặc định theo [README]:
 | Admin | Quản lý sản phẩm, danh mục, thương hiệu | `/products`, `/categories`, `/brands` | Chưa |
 | Admin | Báo cáo | `/reports` | Chưa |
 
-**Ghi chú về đăng nhập:** test `tests/auth.setup.ts` pass trên `stage` ngày 01/12/2026. Trang đăng nhập ở `/auth/login`. Sau khi đăng nhập thành công, menu tài khoản (`data-test="nav-menu"`) hiện ra.
 
 ---
 
@@ -104,14 +93,14 @@ Tài khoản mặc định theo [README]:
 
 - Database **dùng chung** cho mọi người, ai cũng sửa được dữ liệu qua API. [APIC]
 - Không nguồn nào ghi lịch xóa và tạo lại dữ liệu.
-- Vì vậy:
+- Vì vậy khuyến khích:
   - Test **không dựa vào dữ liệu có sẵn**. Mỗi test tự tạo dữ liệu riêng, tên kèm giá trị duy nhất như timestamp hoặc uuid.
   - **Không assert theo số lượng cố định**, ví dụ "có đúng 9 sản phẩm", vì người khác có thể thêm hoặc xóa dữ liệu.
   - **Dọn dữ liệu** sau khi test xong. Lệnh DELETE cần token admin.
 
 ### 7.2. Locator
 
-- Toolshop gắn thuộc tính `data-test` lên các phần tử, ví dụ `email`, `password`, `login-submit`, `nav-menu` (đang dùng trong `tests/auth.setup.ts`).
+- Toolshop gắn thuộc tính `data-test` lên các phần tử, ví dụ `email`, `password`, `login-submit`.
 - `playwright.config.ts` đặt `testIdAttribute: 'data-test'`, nên `page.getByTestId('email')` tìm phần tử có `data-test="email"`.
 
 ---
@@ -135,8 +124,8 @@ Theo mục License của [README]:
 
 | File | Nội dung | Trạng thái |
 |---|---|---|
-| `00-test-object.md` | Tài liệu này | Bản nháp |
-| `01-test-plan.md` | Lập kế hoạch: mục tiêu, phạm vi, cách tiếp cận, tiêu chí chọn case tự động hóa | Chưa có |
+| `00-test-object.md` | Tài liệu này | Done |
+| `01-test-plan.md` | Lập kế hoạch: mục tiêu, phạm vi, cách tiếp cận, tiêu chí chọn case tự động hóa | Bản nháp |
 | `02-test-analysis.md` | Phân tích: tính năng → điều kiện kiểm thử (test condition) | Chưa có |
 | `03-test-design.md` | Thiết kế: test case, đánh dấu case sẽ tự động hóa | Chưa có |
 | `04-test-implementation.md` | Triển khai: test case nằm ở file spec nào, dữ liệu test, cách chạy | Chưa có |
@@ -145,6 +134,5 @@ Theo mục License của [README]:
 
 ## Nguồn
 
-- **[README]** [testsmith-io/practice-software-testing](https://github.com/testsmith-io/practice-software-testing), đã đọc ngày 30/11/2026.
-- **[APIC]** [Toolshop trên API Challenges](https://apichallenges.com/practice-sites/apps/toolshop), đã đọc ngày 30/11/2026.
-- Các file trong repo: `playwright.config.ts`, `.env.example`, `package.json`, `.github/workflows/playwright.yml`, `tests/auth.setup.ts`.
+- **[README]** [testsmith-io/practice-software-testing](https://github.com/testsmith-io/practice-software-testing).
+- **[APIC]** [Toolshop trên API Challenges](https://apichallenges.com/practice-sites/apps/toolshop).
