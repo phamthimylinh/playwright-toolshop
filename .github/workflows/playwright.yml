@@ -18,12 +18,12 @@ jobs:
     - name: Install Playwright Browsers
       # Only the chromium project is configured and CI runs headless, so the headless shell is enough
       run: npx playwright install --with-deps --only-shell chromium
+    - name: Load repository variables into env
+      env:
+        VARS_JSON: ${{ toJSON(vars) }}
+      run: echo "$VARS_JSON" | jq -r 'to_entries[] | "\(.key)=\(.value)"' >> "$GITHUB_ENV"
     - name: Run Playwright tests
       run: npx playwright test
-      env:
-        TOOLSHOP_ENV: ${{ secrets.TOOLSHOP_ENV }}
-        USER_EMAIL: ${{ secrets.USER_EMAIL }}
-        USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
