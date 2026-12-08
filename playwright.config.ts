@@ -1,15 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-import dotenv from 'dotenv';
-import path from 'path';
-dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-const env = process.env.TOOLSHOP_ENV || 'stage';
-const baseURL = env === 'prod' ? 'https://practicesoftwaretesting.com/' : 'https://with-bugs.practicesoftwaretesting.com/';
+import { env } from './src/config/env';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -29,7 +19,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL,
+    baseURL: env.baseURL,
 
     testIdAttribute: 'data-test', // Default is 'data-testid', but we use 'data-test' in our app
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
@@ -43,7 +33,25 @@ export default defineConfig({
     { name: 'setup', testMatch: /.*\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        // ...devices['Desktop Chrome'],
+        // Real browser test projects (automatically depend on 'setup' being completed)
+        // userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        userAgent: devices['Desktop Chrome'].userAgent,
+        viewport: null,
+        launchOptions: {
+          args: [
+            '--start-maximized',
+            // '--disable-blink-features=AutomationControlled',
+            // '--disable-dev-shm-usage',
+            // '--no-first-run',
+            // '--no-default-browser-check',
+            // '--disable-infobars',
+
+          ]
+        }
+      },
+      dependencies: ['setup'],
     },
 
     // {
