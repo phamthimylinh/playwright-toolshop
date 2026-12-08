@@ -33,7 +33,25 @@ export default defineConfig({
     { name: 'setup', testMatch: /.*\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        // ...devices['Desktop Chrome'],
+        // Real browser test projects (automatically depend on 'setup' being completed)
+        // userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        userAgent: devices['Desktop Chrome'].userAgent,
+        viewport: null,
+        launchOptions: {
+          args: [
+            '--start-maximized',
+            '--disable-blink-features=AutomationControlled',
+            '--disable-dev-shm-usage',
+            '--no-first-run',
+            '--no-default-browser-check',
+            '--disable-infobars',
+
+          ]
+        }
+      },
+      dependencies: ['setup'],
     },
 
     // {
