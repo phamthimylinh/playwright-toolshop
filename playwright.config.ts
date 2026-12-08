@@ -42,11 +42,11 @@ export default defineConfig({
         launchOptions: {
           args: [
             '--start-maximized',
-            '--disable-blink-features=AutomationControlled',
-            '--disable-dev-shm-usage',
-            '--no-first-run',
-            '--no-default-browser-check',
-            '--disable-infobars',
+            // '--disable-blink-features=AutomationControlled',
+            // '--disable-dev-shm-usage',
+            // '--no-first-run',
+            // '--no-default-browser-check',
+            // '--disable-infobars',
 
           ]
         }
